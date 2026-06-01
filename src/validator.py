@@ -1,7 +1,5 @@
 import os
 import json
-import librosa
-import numpy as np
 
 def validate_output(output_dir: str, task_id: str) -> list[str]:
     """Validate the outputs and return a list of warnings."""
@@ -18,18 +16,18 @@ def validate_output(output_dir: str, task_id: str) -> list[str]:
         
     # Check duration and silence
     try:
-        y, sr = librosa.load(full_mix, sr=None)
-        duration_ms = int((len(y) / sr) * 1000)
+        from pydub import AudioSegment
+        audio = AudioSegment.from_file(full_mix)
+        duration_ms = len(audio)
         
         if duration_ms < 18000 or duration_ms > 22000:
             warnings.append(f"Duration {duration_ms}ms is outside 18-22s range.")
             
-        rms = librosa.feature.rms(y=y)
-        mean_rms = np.mean(rms)
-        if mean_rms < 0.001:
+        peak = audio.max_dBFS
+        if peak < -50.0:
             warnings.append("Audio appears to be silent.")
             
-        if np.max(np.abs(y)) > 0.99:
+        if peak >= -0.1:
             warnings.append("Audio might be clipped.")
     except Exception as e:
         warnings.append(f"Failed to analyze full_mix.wav: {e}")
