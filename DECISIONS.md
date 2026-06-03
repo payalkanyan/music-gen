@@ -13,3 +13,8 @@
 
 ## Validation checks
 - Originally planned with `librosa`, but switched to `pydub` purely because it eliminates a massive PyTorch and SciPy dependency chain, allowing for extremely lightweight deployment environments while still correctly detecting exact silence thresholds and hard clipping.
+
+## Audio Duration Overshooting & Post-Processing
+- **Problem:** AI models (like ACE-Step and MusicGen) generate audio token-by-token. Commanding the AI to stop at *exactly* 20.0 seconds often results in a harsh, unnatural cut right in the middle of a musical phrase or vocal word.
+- **Solution (Industry Best Practice):** The `generator.py` explicitly commands the AI to "overshoot" and generate **22 seconds** of audio. This gives the AI enough runway to finish its current chord progression naturally. 
+- **Trimming:** The `audio_postprocess.py` script then intercepts the raw audio, applies a smooth 1-second professional studio fade-out between 19s-20s, and perfectly trims off the excess. This guarantees a highly polished, exact 20.0-second theme song every single time, avoiding robotic clipping.
