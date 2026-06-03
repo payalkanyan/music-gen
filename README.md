@@ -48,19 +48,7 @@ Then send a POST request to `http://127.0.0.1:8000/theme-song/render`:
   - **CPU Mode:** If you run this locally without a GPU, it elegantly falls back to running **facebook/musicgen-small** directly on the CPU (using HuggingFace transformers). This fulfills the requirement for local ML generation without triggering Out-Of-Memory (OOM) errors.
 - **Separation Model**: Demucs (`htdemucs`) is used for generating distinct Vocal and Instrumental stems.
 
-## ☁️ Running on Cloud GPUs (Recommended)
-Since this assignment requires immense computational power, I've included ready-to-use Notebooks so you can run the *real* ACE-Step AI for free:
 
-### Option A: Kaggle (T4x2 or P100)
-1. Zip your `boock` folder into a lightweight zip (excluding the massive `venv/` folder). A pre-made `boock_lite.zip` is available.
-2. Go to [Kaggle](https://www.kaggle.com/) and create a New Notebook.
-3. Upload the `Song_Boock_Kaggle.ipynb` notebook (File -> Import Notebook).
-4. Upload `boock_lite.zip` to the working directory using the right-side Data panel (upload icon next to `/kaggle/working`).
-5. Run the cells to generate!
-
-### Option B: Google Colab
-1. Go to [Google Colab](https://colab.research.google.com/) and upload `Song_Boock_Colab.ipynb`.
-2. Follow the instructions in the notebook to upload your `boock_lite.zip` and run on a free T4 GPU.
 
 ## 🧪 Testing
 Run the validation and unit tests with:

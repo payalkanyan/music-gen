@@ -12,6 +12,10 @@ __pycache__/
 
 # Jupyter Notebooks
 .ipynb_checkpoints/
+*.ipynb
+
+# ACE-Step Submodule
+ACE-Step-1.5/
 
 # Project Outputs
 outputs/
