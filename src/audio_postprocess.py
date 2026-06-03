@@ -22,3 +22,5 @@ def process_audio(input_path: str, output_path: str) -> None:
     audio = audio + gain
         
     audio.export(output_path, format="wav")
+    mp3_path = output_path.replace(".wav", ".mp3")
+    audio.export(mp3_path, format="mp3", bitrate="192k")

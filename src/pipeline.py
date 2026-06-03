@@ -31,7 +31,7 @@ def run_pipeline(request: ThemeSongRequest) -> ThemeSongResponse:
         process_audio(raw_mix_path, full_mix_path)
         
         # 4. Separate stems
-        vocals_path, instrumental_path = separate_stems(full_mix_path, task_dir)
+        vocals_path, instrumental_path, vocals_mp3_path, instrumental_mp3_path = separate_stems(full_mix_path, task_dir)
         
         # Cleanup raw mix
         if os.path.exists(raw_mix_path):
@@ -55,8 +55,11 @@ def run_pipeline(request: ThemeSongRequest) -> ThemeSongResponse:
             status="completed",
             duration_ms=request.duration_ms,
             full_mix_path=full_mix_path,
+            full_mix_mp3_path=full_mix_path.replace(".wav", ".mp3"),
             instrumental_stem_path=instrumental_path,
+            instrumental_stem_mp3_path=instrumental_mp3_path,
             vocal_stem_path=vocals_path,
+            vocal_stem_mp3_path=vocals_mp3_path,
             metadata_path=metadata_path,
             warnings=warnings
         )
@@ -67,8 +70,11 @@ def run_pipeline(request: ThemeSongRequest) -> ThemeSongResponse:
             status="failed",
             duration_ms=0,
             full_mix_path="",
+            full_mix_mp3_path="",
             instrumental_stem_path="",
+            instrumental_stem_mp3_path="",
             vocal_stem_path="",
+            vocal_stem_mp3_path="",
             metadata_path="",
             warnings=[f"Pipeline failed: {str(e)}"]
         )

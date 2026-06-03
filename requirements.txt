@@ -8,3 +8,6 @@ numpy
 pytest
 httpx
 demucs
+loguru
+transformers
+scipy

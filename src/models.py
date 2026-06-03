@@ -17,7 +17,10 @@ class ThemeSongResponse(BaseModel):
     status: str
     duration_ms: int
     full_mix_path: str
+    full_mix_mp3_path: str
     instrumental_stem_path: str
+    instrumental_stem_mp3_path: str
     vocal_stem_path: str
+    vocal_stem_mp3_path: str
     metadata_path: str
     warnings: List[str] = []

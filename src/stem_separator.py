@@ -1,9 +1,19 @@
 import subprocess
 import os
 import shutil
+from pydub import AudioSegment
 
-def separate_stems(input_mix_path: str, output_dir: str) -> tuple[str, str]:
-    """Run demucs to separate stems, return (vocals_path, instrumental_path)."""
+def convert_to_mp3(wav_path: str) -> str:
+    mp3_path = wav_path.replace(".wav", ".mp3")
+    try:
+        audio = AudioSegment.from_file(wav_path)
+        audio.export(mp3_path, format="mp3", bitrate="192k")
+    except Exception as e:
+        print(f"Failed to convert {wav_path} to mp3: {e}")
+    return mp3_path
+
+def separate_stems(input_mix_path: str, output_dir: str) -> tuple[str, str, str, str]:
+    """Run demucs to separate stems, return (vocals_wav, instrumental_wav, vocals_mp3, instrumental_mp3)."""
     # We'll use the two-stems option of demucs to just get vocals and no-vocals (instrumental)
     
     cmd = [
@@ -33,7 +43,10 @@ def separate_stems(input_mix_path: str, output_dir: str) -> tuple[str, str]:
         # Cleanup demucs intermediate folder
         shutil.rmtree(os.path.join(output_dir, "htdemucs"), ignore_errors=True)
         
-        return vocals_dest, instrumental_dest
+        vocals_mp3 = convert_to_mp3(vocals_dest)
+        instrumental_mp3 = convert_to_mp3(instrumental_dest)
+        
+        return vocals_dest, instrumental_dest, vocals_mp3, instrumental_mp3
     except Exception as e:
         print(f"Demucs separation failed: {e}")
         # Fallback: just copy full mix as both stems
@@ -41,4 +54,8 @@ def separate_stems(input_mix_path: str, output_dir: str) -> tuple[str, str]:
         instrumental_dest = os.path.join(output_dir, "instrumental.wav")
         shutil.copy(input_mix_path, vocals_dest)
         shutil.copy(input_mix_path, instrumental_dest)
-        return vocals_dest, instrumental_dest
+        
+        vocals_mp3 = convert_to_mp3(vocals_dest)
+        instrumental_mp3 = convert_to_mp3(instrumental_dest)
+        
+        return vocals_dest, instrumental_dest, vocals_mp3, instrumental_mp3

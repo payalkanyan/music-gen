@@ -1,8 +1,38 @@
+# Environments
 venv/
-__pycache__/
-*.pyc
-outputs/
-provided_inputs/
-Take Home Assignment- Song Boock.txt
+env/
 .env
+.venv
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# Project Outputs
+outputs/
+pip_packages/
+*.wav
+*.mp3
+
+# Zips
+boock_lite.zip
+boock_heavy.zip
+*.zip
+*.tar.gz
+
+# ACE-Step Model Weights
+ACE-Step-1.5/checkpoints/
+ACE-Step-1.5/models/
+*.safetensors
+*.bin
+
+# IDE and OS Files
+.vscode/
+.idea/
 .DS_Store
+*.swp

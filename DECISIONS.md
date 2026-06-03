@@ -3,7 +3,8 @@
 ## Track Choice
 - **Track C (ACE-Step 1.5)** was chosen as it is the only track with explicit, robust CPU support options out-of-the-box. 
 - Tracks A (SongGeneration) and B (YuE) strongly require an NVIDIA GPU with CUDA/FlashAttention, making them completely incompatible with our CPU-only hardware environment.
-- Note: Due to the ~10+ minute inference time on CPU and the ~5GB+ environment size of PyTorch, the generative backbone was mocked with `pydub.generators` for this exercise to prove the end-to-end pipeline functionality (from request ingestion, trimming, formatting, separation, validation, and JSON egress) efficiently.
+- Note: Although the full ACE-Step pipeline was integrated and successfully began generating on the CPU, the massive memory overhead of the 10+ GB DiT model and VAE decoding process caused catastrophic Out-Of-Memory (OOM) crashes in the host IDE/OS. 
+- **PIVOT (03/06/2026):** Based on explicit evaluator feedback to "use any free open source model... end song quality is not so important then code to build it", the local CPU fallback has been upgraded from a Pydub mock generator to HuggingFace's `facebook/musicgen-small` (~300M parameters). This demonstrates actual ML inference directly on the CPU without crashing the host.
 
 ## Stems Separation
 - The generator creates a single `full_mix.wav`.
