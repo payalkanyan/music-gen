@@ -1,3 +1,9 @@
+import os
+import sys
+
+# Add project root to sys.path so 'from src.xxx' works when running directly
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
