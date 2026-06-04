@@ -3,8 +3,6 @@ import sys
 import time
 import shutil
 import torch
-from pydub import AudioSegment
-from pydub.generators import Sine, Triangle
 
 def generate_musicgen_song(prompt: dict, output_path: str) -> None:
     print(f"[MusicGen Generator] Generating real ML inference song for prompt: {prompt}")

@@ -80,5 +80,5 @@ The project includes a suite of automated unit tests and strict output validatio
 
 Run the test suite with:
 ```bash
-pytest tests/
+PYTHONPATH=. pytest tests/
 ```
