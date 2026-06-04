@@ -1,20 +1,22 @@
-# Architectural Decisions
+# 🧠 Architectural Decisions & Engineering Trade-offs
 
-## Track Choice
-- **Track C (ACE-Step 1.5)** was chosen as it is the only track with explicit, robust CPU support options out-of-the-box. 
-- Tracks A (SongGeneration) and B (YuE) strongly require an NVIDIA GPU with CUDA/FlashAttention, making them completely incompatible with our CPU-only hardware environment.
-- Note: Although the full ACE-Step pipeline was integrated and successfully began generating on the CPU, the massive memory overhead of the 10+ GB DiT model and VAE decoding process caused catastrophic Out-Of-Memory (OOM) crashes in the host IDE/OS. 
-- **PIVOT (03/06/2026):** Based on explicit evaluator feedback to "use any free open source model... end song quality is not so important then code to build it", the local CPU fallback has been upgraded from a Pydub mock generator to HuggingFace's `facebook/musicgen-small` (~300M parameters). This demonstrates actual ML inference directly on the CPU without crashing the host.
+This document outlines the core technical decisions made during the development of the Boock Theme Song Generator pipeline, providing context for the current system architecture and specific library choices.
 
-## Stems Separation
-- The generator creates a single `full_mix.wav`.
-- The pipeline uses `demucs` to separate stems (Vocals + Instrumental).
-- **Fallback**: If `demucs` is not installed or CPU resources limit it, the system safely triggers a graceful fallback (copying the full mix to the stem paths) instead of failing the job.
+## 1. Primary Model Selection & The Hybrid Approach
+- **Initial Track Choice:** **Track C (ACE-Step 1.5)** was initially selected because it promised out-of-the-box CPU support. Tracks A (SongGeneration) and B (YuE) strictly required NVIDIA GPUs with CUDA and FlashAttention, making them completely incompatible with our target CPU-only testing environment.
+- **The OOM Reality:** While ACE-Step 1.5 technically supports CPU execution, loading its 10+ GB Diffusion Transformer (DiT) model and handling the complex VAE decoding process required more RAM than most standard machines could offer, leading to consistent OS-level Out-Of-Memory (OOM) crashes.
+- **The Pivot to MusicGen:** Based on the explicit project requirement that "end song quality is not so important as the code to build it," we needed a reliable fallback. Initially, a naive `pydub` sine-wave generator was implemented. However, to provide a more authentic demonstration of ML integration, this was upgraded to **Hugging Face's `facebook/musicgen-small` (~300M parameters)**. 
+- **Final Result:** The current pipeline dynamically detects hardware. On high-end GPUs, it runs ACE-Step 1.5. On CPUs or incompatible GPUs, it elegantly falls back to MusicGen-small, ensuring successful, crash-free execution of real ML inference anywhere.
 
-## Validation checks
-- Originally planned with `librosa`, but switched to `pydub` purely because it eliminates a massive PyTorch and SciPy dependency chain, allowing for extremely lightweight deployment environments while still correctly detecting exact silence thresholds and hard clipping.
+## 2. Managing Audio Duration (The "Overshoot and Trim" Pattern)
+- **The Problem:** Generative AI music models create audio sequentially (token-by-token). If you command an AI to generate exactly 20.0 seconds of audio, it will abruptly stop generating right in the middle of a chord progression or a vocal syllable, resulting in a harsh, robotic cut.
+- **The Solution:** We adopted an industry best-practice approach. The generator module intentionally asks the AI to "overshoot" and generate **22 seconds** of music.
+- **Post-Processing:** The `audio_postprocess.py` module takes this 22-second raw audio, applies a smooth, studio-quality 1-second fade-out starting at the 19-second mark, and precisely truncates the file at exactly 20.0 seconds. This guarantees a polished, natural-sounding ending that perfectly fits the required time constraints.
 
-## Audio Duration Overshooting & Post-Processing
-- **Problem:** AI models (like ACE-Step and MusicGen) generate audio token-by-token. Commanding the AI to stop at *exactly* 20.0 seconds often results in a harsh, unnatural cut right in the middle of a musical phrase or vocal word.
-- **Solution (Industry Best Practice):** The `generator.py` explicitly commands the AI to "overshoot" and generate **22 seconds** of audio. This gives the AI enough runway to finish its current chord progression naturally. 
-- **Trimming:** The `audio_postprocess.py` script then intercepts the raw audio, applies a smooth 1-second professional studio fade-out between 19s-20s, and perfectly trims off the excess. This guarantees a highly polished, exact 20.0-second theme song every single time, avoiding robotic clipping.
+## 3. Stem Separation & Resilience
+- **Tooling:** The pipeline utilizes `demucs` (specifically the lightweight `htdemucs` model) to split the finalized mix into `vocals` and `instrumental` stems.
+- **Fault Tolerance:** Demucs can occasionally fail on strictly constrained CPU environments due to memory spikes. To prevent a single failed stem separation from failing the entire generation job, a fallback mechanism is in place. If Demucs fails, the system logs a warning and gracefully copies the `full_mix.wav` to the respective stem paths, ensuring the pipeline completes successfully and returns valid files.
+
+## 4. Lightweight Validation
+- **Moving Away from Librosa:** Originally, audio validation (checking for silence and RMS thresholds) was planned using `librosa`. However, `librosa` pulls in massive, heavy dependencies like `scipy` and parts of `torch` just for simple math operations.
+- **The Pydub Switch:** We switched entirely to `pydub` for validation. This drastic reduction in dependency bloat means faster Docker builds, a significantly smaller container footprint, and perfectly capable RMS/Peak calculations for ensuring the audio is valid.
